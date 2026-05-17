@@ -1,0 +1,56 @@
+version: '3'
+services:
+  ojudge-backend-gateway:
+    container_name: ojudge-backend-gateway
+    build:
+      context: ./oJudge-backend-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8170:8170"
+    networks:
+      - mynetwork
+
+  ojudge-backend-user-service:
+    container_name: ojudge-backend-user-service
+    build:
+      context: ./oJudge-backend-user-service
+      dockerfile: Dockerfile
+    ports:
+      - "8171:8171"
+    networks:
+      - mynetwork
+    depends_on:
+      - ojudge-backend-gateway
+
+  ojudge-backend-question-service:
+    container_name: ojudge-backend-question-service
+    build:
+      context: ./oJudge-backend-question-service
+      dockerfile: Dockerfile
+    ports:
+      - "8172:8172"
+    networks:
+      - mynetwork
+    depends_on:
+      - ojudge-backend-user-service
+      - ojudge-backend-gateway
+    environment:
+      - JVM_XMX=512m  # 最大内存
+
+  ojudge-backend-judge-service:
+    container_name: ojudge-backend-judge-service
+    build:
+      context: ./oJudge-backend-judge-service
+      dockerfile: Dockerfile
+    ports:
+      - "8173:8173"
+    networks:
+      - mynetwork
+    depends_on:
+      - ojudge-backend-user-service
+      - ojudge-backend-question-service
+      - ojudge-backend-gateway
+
+# 网络，不定义的话就是默认网络
+networks:
+  mynetwork:

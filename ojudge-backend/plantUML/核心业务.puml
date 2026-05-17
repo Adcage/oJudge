@@ -1,0 +1,26 @@
+@startuml
+autonumber
+
+participant "用户" as user
+participant "前端页面" as fronted
+participant "后端主业务" as backendService
+participant "消息队列" as messageQueue
+participant "判题服务" as judgeService
+participant "代码沙箱" as sandbox
+participant "数据库" as db
+
+user -> fronted:登录
+fronted -> backendService: 提交题目代码
+backendService -> db:查询题目信息
+db --> backendService:返回题目信息
+backendService -> messageQueue:提交判题任务(同时向数据库写记录)
+messageQueue --> backendService:返回提交信息(成功或者失败)
+messageQueue -> judgeService:获取(下发)判题任务
+judgeService -> sandbox:编译,运行代码
+sandbox -> judgeService:返回执行结果
+judgeService -> judgeService:根据返回结果判断执行结果是否符合预期
+judgeService -> db:更新数据库判题结果
+user -> db:用户刷新界面,页面自动轮询,或者消息推送
+db --> user:返回判题状态及结果
+
+@enduml

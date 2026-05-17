@@ -1,0 +1,13 @@
+version: '3'
+services:
+  ojudge-backend:
+    container_name: ojudge-backend
+    build:
+      dockerfile: Dockerfile
+    ports:
+      - "8177:8177"
+    networks:
+      - ojnetwork
+# 网络，不定义的话就是默认网络
+networks:
+  ojnetwork:

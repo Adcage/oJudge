@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>浏览器视频压缩工具</title>
+  <meta charset="utf-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+    }
+
+    .upload-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 2px dashed #ccc;
+      border-radius: 10px;
+      background-color: #f9f9f9;
+      transition: border-color 0.3s;
+    }
+
+    .upload-section:hover {
+      border-color: #667eea;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-input-button {
+      background: #667eea;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .file-input-button:hover {
+      background: #5a6fd8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    #compress-btn {
+      background: #4CAF50;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    #compress-btn:hover:not(:disabled) {
+      background: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    #compress-btn:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .file-list {
+      width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 15px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 10px;
+      background: white;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .file-item:last-child {
+      border-bottom: none;
+    }
+
+    .file-name {
+      font-weight: 500;
+      color: #333;
+      flex: 1;
+    }
+
+    .file-size {
+      color: #666;
+      font-size: 0.9rem;
+      margin: 0 15px;
+    }
+
+    .remove-file {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .progress-container {
+      width: 100%;
+      margin: 20px 0;
+    }
+
+    .overall-progress {
+      margin-bottom: 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    #progress {
+      height: 20px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f0f0f0;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4CAF50, #8BC34A);
+      transition: width 0.3s;
+    }
+
+    #progress-text {
+      margin-top: 10px;
+      font-size: 14px;
+      text-align: center;
+      color: #666;
+    }
+
+    .file-progress-container {
+      margin-top: 20px;
+    }
+
+    .file-progress-item {
+      margin-bottom: 15px;
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .file-progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .file-progress-bar-container {
+      height: 12px;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f5f5f5;
+    }
+
+    .file-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2196F3, #03A9F4);
+      transition: width 0.3s;
+    }
+
+    .download-section {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    #download-link {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin: 5px;
+    }
+
+    #download-link:hover {
+      background: #5a6fd8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .download-links {
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-top: 15px;
+      background: white;
+    }
+
+    .download-link-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .download-link-item:last-child {
+      border-bottom: none;
+    }
+
+    .link-name {
+      font-weight: 500;
+      color: #333;
+      flex: 1;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+
+    .status-pending {
+      background-color: #ccc;
+    }
+
+    .status-processing {
+      background-color: #ff9800;
+    }
+
+    .status-completed {
+      background-color: #4CAF50;
+    }
+
+    .status-error {
+      background-color: #f44336;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>浏览器视频压缩工具</h1>
+
+  <div class="upload-section">
+    <div class="file-input-wrapper">
+      <button class="file-input-button">选择视频文件</button>
+      <input type="file" id="video-input" accept="video/*" multiple>
+    </div>
+
+    <div id="file-list" class="file-list" style="display: none;">
+      <h3>已选择的文件:</h3>
+      <div id="file-items"></div>
+    </div>
+
+    <button id="compress-btn" disabled>开始批量压缩</button>
+  </div>
+
+  <div class="progress-container">
+    <div class="overall-progress">
+      <div class="progress-header">
+        <span>整体进度</span>
+        <span id="overall-progress-text">0%</span>
+      </div>
+      <div id="progress">
+        <div id="progress-bar"></div>
+      </div>
+    </div>
+
+    <div id="progress-text">请选择视频文件</div>
+
+    <div id="file-progress-container" class="file-progress-container" style="display: none;">
+      <h3>文件进度</h3>
+      <div id="file-progress-items"></div>
+    </div>
+  </div>
+
+  <div class="download-section">
+    <div id="download-links" class="download-links" style="display: none;">
+      <h3>压缩完成的文件:</h3>
+      <div id="download-link-items"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const videoInput = document.getElementById('video-input');
+  const compressBtn = document.getElementById('compress-btn');
+  const progressBar = document.getElementById('progress-bar');
+  const overallProgressText = document.getElementById('overall-progress-text');
+  const progressText = document.getElementById('progress-text');
+  const fileList = document.getElementById('file-list');
+  const fileItems = document.getElementById('file-items');
+  const fileProgressContainer = document.getElementById('file-progress-container');
+  const fileProgressItems = document.getElementById('file-progress-items');
+  const downloadLinks = document.getElementById('download-links');
+  const downloadLinkItems = document.getElementById('download-link-items');
+
+  let selectedFiles = []; // 存储选择的文件
+  let compressedBlobs = []; // 存储压缩后的视频Blob
+
+  // 1. 选择视频文件
+  videoInput.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length > 0) {
+      // 添加新选择的文件到列表中
+      files.forEach(file => {
+        // 检查是否已存在相同文件
+        const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size);
+        if (!exists) {
+          selectedFiles.push(file);
+        }
+      });
+
+      updateFileList();
+      compressBtn.disabled = selectedFiles.length === 0;
+      progressText.textContent = `${selectedFiles.length} 个文件已选择，点击开始批量压缩`;
+    }
+  });
+
+  // 更新文件列表显示
+  function updateFileList() {
+    if (selectedFiles.length === 0) {
+      fileList.style.display = 'none';
+      return;
+    }
+
+    fileList.style.display = 'block';
+    fileItems.innerHTML = '';
+
+    selectedFiles.forEach((file, index) => {
+      const fileItem = document.createElement('div');
+      fileItem.className = 'file-item';
+
+      const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+
+      fileItem.innerHTML = `
+        <span class="file-name">${file.name}</span>
+        <span class="file-size">${fileSize} MB</span>
+        <button class="remove-file" data-index="${index}">×</button>
+      `;
+
+      fileItems.appendChild(fileItem);
+    });
+
+    // 绑定删除按钮事件
+    document.querySelectorAll('.remove-file').forEach(button => {
+      button.addEventListener('click', (e) => {
+        const index = parseInt(e.target.getAttribute('data-index'));
+        selectedFiles.splice(index, 1);
+        updateFileList();
+        compressBtn.disabled = selectedFiles.length === 0;
+        if (selectedFiles.length === 0) {
+          progressText.textContent = '请选择视频文件';
+        } else {
+          progressText.textContent = `${selectedFiles.length} 个文件已选择，点击开始批量压缩`;
+        }
+      });
+    });
+  }
+
+  // 2. 压缩核心逻辑
+  compressBtn.addEventListener('click', async () => {
+    if (selectedFiles.length === 0) return;
+
+    // 重置进度
+    progressBar.style.width = '0%';
+    overallProgressText.textContent = '0%';
+    compressBtn.disabled = true;
+    compressBtn.textContent = '压缩中...';
+    progressText.textContent = '正在初始化...';
+
+    // 显示文件进度容器
+    fileProgressContainer.style.display = 'block';
+    fileProgressItems.innerHTML = '';
+
+    // 初始化文件进度条
+    selectedFiles.forEach((file, index) => {
+      const fileProgressItem = document.createElement('div');
+      fileProgressItem.className = 'file-progress-item';
+      fileProgressItem.id = `file-progress-${index}`;
+
+      const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+
+      fileProgressItem.innerHTML = `
+        <div class="file-progress-header">
+          <span>${file.name} (${fileSize} MB)</span>
+          <span id="file-progress-text-${index}">等待中...</span>
+        </div>
+        <div class="file-progress-bar-container">
+          <div id="file-progress-bar-${index}" class="file-progress-bar"></div>
+        </div>
+      `;
+
+      fileProgressItems.appendChild(fileProgressItem);
+    });
+
+    // 初始化下载链接区域
+    downloadLinks.style.display = 'none';
+    downloadLinkItems.innerHTML = '';
+    compressedBlobs = [];
+
+    try {
+      // 批量压缩文件
+      const compressionPromises = selectedFiles.map((file, index) =>
+        compressVideo(file, index)
+      );
+
+      const results = await Promise.allSettled(compressionPromises);
+
+      // 处理结果
+      results.forEach((result, index) => {
+        const fileName = selectedFiles[index].name;
+
+        if (result.status === 'fulfilled') {
+          compressedBlobs.push({
+            blob: result.value,
+            originalName: fileName
+          });
+
+          // 更新文件状态为完成
+          const statusText = document.getElementById(`file-progress-text-${index}`);
+          if (statusText) {
+            statusText.textContent = '完成';
+          }
+        } else {
+          console.error(`压缩文件 ${fileName} 失败:`, result.reason);
+
+          // 更新文件状态为错误
+          const statusText = document.getElementById(`file-progress-text-${index}`);
+          const progressBar = document.getElementById(`file-progress-bar-${index}`);
+          if (statusText && progressBar) {
+            statusText.textContent = '失败';
+            progressBar.style.width = '100%';
+            progressBar.style.background = '#f44336';
+          }
+        }
+      });
+
+      // 显示下载链接
+      if (compressedBlobs.length > 0) {
+        showDownloadLinks();
+        progressText.textContent = `批量压缩完成! 成功压缩 ${compressedBlobs.length}/${selectedFiles.length} 个文件`;
+      } else {
+        progressText.textContent = '所有文件压缩失败';
+      }
+
+    } catch (err) {
+      console.error('批量压缩失败:', err);
+      progressText.textContent = '批量压缩失败: ' + err.message;
+    } finally {
+      compressBtn.disabled = false;
+      compressBtn.textContent = '开始批量压缩';
+    }
+  });
+
+  // 压缩单个视频文件
+  async function compressVideo(file, fileIndex) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        // 更新文件状态为处理中
+        const statusText = document.getElementById(`file-progress-text-${fileIndex}`);
+        const progressBar = document.getElementById(`file-progress-bar-${fileIndex}`);
+        if (statusText) {
+          statusText.textContent = '处理中...';
+        }
+
+        // a. 读取视频文件并解析为视频流
+        const videoUrl = URL.createObjectURL(file);
+        const videoElement = document.createElement('video');
+        videoElement.src = videoUrl;
+        videoElement.muted = true; // 静音避免播放声音
+        await new Promise((resolve) => videoElement.onloadedmetadata = resolve);
+
+        // b. 创建画布用于处理视频帧（可选：如需调整分辨率）
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        // 调整分辨率（保持比例，最大1080P）
+        const maxWidth = 1920;
+        const maxHeight = 1080;
+        let width = videoElement.videoWidth;
+        let height = videoElement.videoHeight;
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height);
+          width = Math.floor(width * ratio);
+          height = Math.floor(height * ratio);
+        }
+        canvas.width = width;
+        canvas.height = height;
+
+        // c. 创建MediaRecorder（核心：控制压缩格式和比特率）
+        const stream = canvas.captureStream(); // 从画布获取视频流
+        // 配置：MP4格式（H.264）+ 比特率（1080P推荐5000k）
+        const options = {
+          mimeType: 'video/mp4; codecs=avc1', // 浏览器支持的H.264格式
+          videoBitsPerSecond: 5000000, // 视频比特率（5000k，值越大画质越好）
+          audioBitsPerSecond: 128000 // 音频比特率（128k）
+        };
+
+        // 检查浏览器是否支持指定的MIME类型
+        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+          // 尝试其他支持的类型
+          if (MediaRecorder.isTypeSupported('video/webm; codecs=vp9')) {
+            options.mimeType = 'video/webm; codecs=vp9';
+          } else if (MediaRecorder.isTypeSupported('video/webm')) {
+            options.mimeType = 'video/webm';
+          } else {
+            throw new Error('不支持的视频格式');
+          }
+        }
+
+        const mediaRecorder = new MediaRecorder(stream, options);
+
+        // d. 收集压缩后的视频数据
+        const chunks = [];
+        let totalSize = 0;
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) {
+            chunks.push(e.data);
+            totalSize += e.data.size;
+
+            // 更新单个文件进度（基于已处理的数据大小）
+            const progress = Math.min((totalSize / file.size) * 100, 100);
+            if (progressBar) {
+              progressBar.style.width = `${progress}%`;
+            }
+            if (statusText) {
+              statusText.textContent = `${progress.toFixed(1)}%`;
+            }
+
+            // 更新整体进度
+            updateOverallProgress();
+          }
+        };
+
+        // e. 开始录制（播放视频以生成帧）
+        mediaRecorder.start();
+        videoElement.play();
+
+        // 记录开始时间
+        const startTime = Date.now();
+
+        // 每帧绘制到画布（关键：让stream有数据）
+        const drawFrame = () => {
+          if (videoElement.paused || videoElement.ended) {
+            mediaRecorder.stop();
+            return;
+          }
+          ctx.drawImage(videoElement, 0, 0, width, height);
+
+          // 更新时间进度（备选方案）
+          const elapsed = Date.now() - startTime;
+          const duration = videoElement.duration * 1000;
+          if (duration) {
+            const timeProgress = Math.min((elapsed / duration) * 100, 100);
+            // 如果基于数据大小的进度更新不及时，使用时间进度作为备选
+            if (totalSize === 0 && statusText) {
+              if (progressBar) {
+                progressBar.style.width = `${timeProgress}%`;
+              }
+              statusText.textContent = `处理中: ${timeProgress.toFixed(1)}%`;
+            }
+          }
+
+          requestAnimationFrame(drawFrame);
+        };
+        requestAnimationFrame(drawFrame);
+
+        // f. 录制完成后生成下载链接
+        mediaRecorder.onstop = async () => {
+          try {
+            const videoBlob = new Blob(chunks, { type: options.mimeType });
+            URL.revokeObjectURL(videoUrl);
+            resolve(videoBlob);
+          } catch (error) {
+            reject(error);
+          }
+        };
+
+        // 错误处理
+        mediaRecorder.onerror = (e) => {
+          console.error('MediaRecorder error:', e);
+          reject(new Error('视频录制失败'));
+        };
+
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  // 更新整体进度
+  function updateOverallProgress() {
+    if (selectedFiles.length === 0) return;
+
+    // 这里简化处理，实际应用中可以根据已完成文件数和正在进行文件的进度来计算
+    const completedFiles = compressedBlobs.length;
+    const progress = (completedFiles / selectedFiles.length) * 100;
+
+    progressBar.style.width = `${progress}%`;
+    overallProgressText.textContent = `${Math.round(progress)}%`;
+  }
+
+  // 显示下载链接
+  function showDownloadLinks() {
+    if (compressedBlobs.length === 0) return;
+
+    downloadLinks.style.display = 'block';
+    downloadLinkItems.innerHTML = '';
+
+    compressedBlobs.forEach((item, index) => {
+      const linkItem = document.createElement('div');
+      linkItem.className = 'download-link-item';
+
+      const blobUrl = URL.createObjectURL(item.blob);
+      const fileName = `compressed_${item.originalName}`;
+      const fileSize = (item.blob.size / (1024 * 1024)).toFixed(2);
+
+      linkItem.innerHTML = `
+        <span class="link-name">${item.originalName}</span>
+        <span class="file-size">${fileSize} MB</span>
+        <a href="${blobUrl}" download="${fileName}" class="download-link">下载</a>
+      `;
+
+      downloadLinkItems.appendChild(linkItem);
+    });
+  }
+</script>
+</body>
+</html>
